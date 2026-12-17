@@ -1,0 +1,23 @@
+[package]
+name = "DraveContrast"
+version = "1.0.0"
+edition = "2021"
+description = "DraveContrast - kleurcontrast-checker volgens WCAG (Dravenlock, Roger & Claudio)"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+wry = { version = "0.58", default-features = false, features = ["os-webview"] }
+tao = { version = "0.38", default-features = false, features = ["rwh_06"] }
+serde_json = "1"
+base64 = "0.22"
+rfd = { version = "0.15", default-features = false }
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>DraveContrast</title>
+<style>
+  :root{ --bg:#0e0e11; --panel:#16161b; --panel2:#1d1d24; --line:#2b2b34; --line2:#464754; --txt:#f1f2f5; --mute:#c9ccd6; --accent:#8bb8e6; --on:#08131f; --ok:#5fd38a; --mid:#f0b54a; --bad:#ff7b72; }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--txt);font:17px/1.45 'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .kop{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .kop img{width:38px;height:38px;border-radius:9px}
+  .kop h1{font-size:22px;margin:0}
+  .kop .ver{color:var(--mute);font-size:13px}
+  .sp{flex:1}
+  .btn{background:var(--panel2);border:1px solid var(--line2);border-radius:9px;padding:8px 14px;cursor:pointer;font-size:15.5px;white-space:nowrap}
+  .btn:hover{border-color:var(--accent)}
+  .btn.hoofd{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+  .inhoud{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+  .boven{display:grid;grid-template-columns:minmax(330px,420px) minmax(0,1fr);gap:16px}
+  @media (max-width:900px){ .boven{grid-template-columns:1fr} }
+  .kaart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  h3{font-size:13.5px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+  .veld{margin-bottom:14px}
+  .rij{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .staal{width:52px;height:46px;border-radius:10px;border:2px solid var(--line2);cursor:pointer;position:relative;overflow:hidden;flex:none}
+  .staal input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .hex{flex:1;min-width:120px;background:#0b0b0e;border:1px solid var(--line2);border-radius:10px;padding:9px 12px;font:600 20px Consolas,monospace;letter-spacing:1px}
+  .hex.fout{border-color:var(--bad)}
+  .mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .mini span{width:28px;height:28px;border-radius:7px;border:1px solid var(--line2);cursor:pointer}
+  .mini span:hover{outline:2px solid var(--accent)}
+  .wissel{display:flex;justify-content:center;margin:-4px 0 10px}
+  .knoppen{display:flex;gap:8px;flex-wrap:wrap}
+  .voorbeeld{border-radius:14px;padding:22px 24px;border:1px solid var(--line2);min-height:170px}
+  .voorbeeld .groot{font-size:34px;font-weight:700;line-height:1.2}
+  .voorbeeld .gewoon{font-size:18px;margin-top:8px}
+  .ratio{display:flex;align-items:baseline;gap:12px;margin:14px 0 6px;flex-wrap:wrap}
+  .ratio b{font-size:56px;line-height:1}
+  .ratio span{color:var(--mute);font-size:18px}
+  .uitslag{list-style:none;margin:0;padding:0}
+  .uitslag li{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:17.5px}
+  .uitslag li:last-child{border-bottom:none}
+  .uitslag .nm{flex:1}
+  .uitslag .dr{color:var(--mute);font-size:15px;min-width:64px;text-align:right}
+  .tag{font-weight:800;font-size:15px;padding:3px 10px;border-radius:20px;min-width:118px;text-align:center}
+  .tag.ok{background:#173a26;color:var(--ok)} .tag.no{background:#43201f;color:var(--bad)}
+  .suggkaart{border:2px solid var(--accent)}
+  .suggkaart.goed{border-color:var(--ok)}
+  .suggkaart h3{color:var(--accent);font-size:15px}
+  .sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+  .sugg button{background:var(--panel2);border:2px solid var(--line2);border-radius:12px;padding:0;cursor:pointer;text-align:left;overflow:hidden}
+  .sugg button:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .sugg .vbs{padding:14px 16px;font-size:24px;font-weight:700;line-height:1.2}
+  .sugg .vbs small{display:block;font-size:16px;font-weight:400;margin-top:4px}
+  .sugg .info{padding:9px 14px;display:flex;flex-direction:column;gap:2px;font-size:16px}
+  .sugg .info b{font-size:17px}
+  .sugg .info code{font:600 15px Consolas,monospace;color:var(--mute)}
+  .sugg .info .rt{font-weight:800}
+  .suggleeg{font-size:18px;margin:0}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:9px 16px;cursor:pointer;font-size:16.5px}
+  .tabs button.on{background:var(--accent);color:var(--on);font-weight:700;border-color:var(--accent)}
+  .blind{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .blind .vb{border-radius:12px;padding:14px 16px;border:1px solid var(--line2)}
+  .blind .vb .g{font-size:24px;font-weight:700}
+  .blind .lbl{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:15px;margin-top:6px}
+  .blind .lbl b{white-space:nowrap}
+  textarea{width:100%;background:#0b0b0e;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:16px Consolas,monospace;resize:vertical}
+  .palet{overflow:auto;margin-top:12px}
+  .palet table{border-collapse:separate;border-spacing:6px}
+  .palet th{font:600 14px Consolas,monospace;color:var(--mute);padding:4px;text-align:center}
+  .palet th i{display:block;width:100%;height:10px;border-radius:4px;margin-top:3px;border:1px solid var(--line2)}
+  .palet td{width:96px;height:64px;border-radius:10px;text-align:center;cursor:pointer;border:3px solid transparent;font-weight:700;line-height:1.15}
+  .palet td small{display:table;margin:3px auto 0;font-size:13px;font-weight:700;background:rgba(0,0,0,.7);color:#fff;border-radius:6px;padding:0 6px}
+  .palet td.ok{border-color:var(--ok)} .palet td.mid{border-color:var(--mid)} .palet td.no{border-color:var(--bad)} .palet td.zelf{opacity:.25;cursor:default}
+  .legenda{display:flex;gap:16px;color:var(--mute);font-size:15px;margin-top:8px;flex-wrap:wrap}
+  .legenda b{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+  pre{background:#0b0b0e;border:1px solid var(--line2);border-radius:10px;padding:12px 14px;font:16px/1.45 Consolas,monospace;white-space:pre-wrap;margin:0 0 10px}
+  .voet{display:flex;gap:12px;align-items:center;padding:6px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+  .voet a{color:var(--accent);cursor:pointer}
+  .zoom button{background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:2px 10px;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:9}
+  .modal.on{display:flex}
+  .sheet{background:var(--panel);border:1px solid var(--line2);border-radius:14px;max-width:680px;width:92%;max-height:86vh;overflow:auto;padding:18px 22px}
+  .sheet h2{margin:0 0 10px}
+  .sheet code{background:#0b0b0e;border:1px solid var(--line2);border-radius:6px;padding:1px 6px}
+  .sheet label{display:flex;gap:10px;align-items:center;margin:8px 0}
+  .sheet select{background:#0b0b0e;border:1px solid var(--line2);border-radius:9px;padding:7px 10px}
+  .sheet .knoppen{justify-content:flex-end;margin-top:14px}
+  .toast{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);background:var(--accent);color:var(--on);font-weight:700;padding:10px 18px;border-radius:10px;display:none;z-index:10}
+  .pipbalk{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:12px 18px;display:none;align-items:center;gap:14px;z-index:12;font-size:18px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .pipbalk i{width:46px;height:46px;border-radius:10px;border:2px solid #fff;display:inline-block}
+  .pipbalk b{font:700 22px Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="kop">
+  <img id="logo" alt=""><h1>DraveContrast</h1><span class="ver" id="ver"></span><span class="sp"></span>
+  <button class="btn" id="bSet" data-t="settings"></button>
+  <button class="btn" id="bGids" data-t="guide"></button>
+  <button class="btn" id="bOver" data-t="about"></button>
+</div>
+<div class="inhoud">
+  <div class="boven">
+    <div class="kaart">
+      <div class="veld" id="vFg"></div>
+      <div class="wissel"><button class="btn" id="bWissel" data-t="swap"></button></div>
+      <div class="veld" id="vBg"></div>
+      <div class="knoppen"><button class="btn hoofd" id="bLeesbaar" data-t="readable"></button></div>
+    </div>
+    <div class="kaart">
+      <h3 data-t="preview"></h3>
+      <div class="voorbeeld" id="vb"><div class="groot" data-t="sampleBig"></div><div class="gewoon" data-t="sampleNormal"></div></div>
+      <div class="ratio"><b id="ratio">–</b><span id="ratioTxt"></span></div>
+      <ul class="uitslag" id="uitslag"></ul>
+    </div>
+  </div>
+  <div class="kaart suggkaart" id="suggKaart"><h3 data-t="suggTitel"></h3><div id="suggWrap"></div></div>
+  <div class="kaart">
+    <div class="tabs"><button data-tab="blind" data-t="tabBlind"></button><button data-tab="palet" data-t="tabPalet"></button><button data-tab="css" data-t="tabCss"></button></div>
+    <div id="tab-blind"><p style="margin:0 0 12px;color:var(--mute)" data-t="blindUitleg"></p><div class="blind" id="blind"></div></div>
+    <div id="tab-palet">
+      <p style="margin:0 0 8px;color:var(--mute)" data-t="paletUitleg"></p>
+      <textarea id="paletTxt" rows="2" spellcheck="false"></textarea>
+      <div class="knoppen" style="margin-top:8px"><button class="btn" id="bPaletHuis" data-t="paletHuis"></button><button class="btn" id="bPaletLeeg" data-t="paletLeeg"></button></div>
+      <div class="palet" id="palet"></div>
+      <div class="legenda"><span><b style="background:var(--ok)"></b><span data-t="legOk"></span></span><span><b style="background:var(--mid)"></b><span data-t="legMid"></span></span><span><b style="background:var(--bad)"></b><span data-t="legNo"></span></span></div>
+    </div>
+    <div id="tab-css"><pre id="css"></pre><div class="knoppen"><button class="btn hoofd" id="bKopieer" data-t="copy"></button><button class="btn" id="bCssSave" data-t="savecss"></button></div></div>
+  </div>
+</div>
+<div class="voet"><span data-t="wcag"></span><span class="sp"></span><span class="zoom"><button id="zMin">A&minus;</button> <button id="zPlus">A+</button></span><a id="don" data-t="donate"></a></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<div class="pipbalk" id="pipbalk"><i id="pipKleur"></i><div><div data-t="pipHelp"></div><b id="pipHex"></b></div></div>
+
+<script>
+const cfg = window.__dcCfg || {version:'1.0.0', sysnl:true};
+const $ = id => document.getElementById(id);
+const send = (cmd, extra) => { try { window.ipc.postMessage(JSON.stringify(Object.assign({cmd}, extra||{}))); } catch(_) {} };
+let EN = cfg.lang==='en' ? true : cfg.lang==='nl' ? false : !cfg.sysnl;
+const TX = {
+  settings:['Instellingen','Settings'], guide:['Snelgids','Quick guide'], about:['Over','About'], donate:['Donatie','Donate'], close:['Sluiten','Close'],
+  fg:['Tekstkleur','Text colour'], bg:['Achtergrond','Background'], pick:['Kies\u2026','Pick\u2026'], pipet:['\u{1F489} Pipet','\u{1F489} Eyedropper'],
+  swap:['\u21C5 Verwisselen','\u21C5 Swap'], readable:['Maak leesbaar (AA)','Make readable (AA)'],
+  preview:['Voorbeeld','Preview'], sampleBig:['Grote tekst \u2014 Aa 123','Large text \u2014 Aa 123'],
+  sampleNormal:['Gewone tekst: zo ziet een zin eruit in deze kleuren. De snelle bruine vos springt over de luie hond.','Normal text: this is how a sentence looks in these colours. The quick brown fox jumps over the lazy dog.'],
+  ratioTxt:['contrastverhouding','contrast ratio'], badHex:['Ongeldige kleur. Gebruik bijvoorbeeld #1a2b3c.','Invalid colour. Use e.g. #1a2b3c.'],
+  r1:['Gewone tekst (AA)','Normal text (AA)'], r2:['Grote tekst (AA)','Large text (AA)'], r3:['Gewone tekst (AAA)','Normal text (AAA)'], r4:['Grote tekst (AAA)','Large text (AAA)'], r5:['Knoppen en iconen (AA)','Buttons and icons (AA)'],
+  ok:['\u2714 voldoende','\u2714 pass'], no:['\u2716 onvoldoende','\u2716 fail'],
+  suggTitel:['\u{1F4A1} Suggesties \u2014 klik op een vak om het te gebruiken','\u{1F4A1} Suggestions \u2014 click a box to use it'],
+  sTL:['Tekst lichter','Lighter text'], sTD:['Tekst donkerder','Darker text'], sBL:['Achtergrond lichter','Lighter background'], sBD:['Achtergrond donkerder','Darker background'],
+  sAA:['net goed (AA)','just right (AA)'], sAAA:['extra goed (AAA)','extra good (AAA)'], sGeen:['Geen suggesties mogelijk.','No suggestions possible.'], sAAAok:['Ook AAA: dit is het beste niveau.','Also AAA: this is the best level.'],
+  allgood:['Al goed leesbaar voor gewone tekst (AA).','Already readable for normal text (AA).'], beter:['Wil je het nog beter (AAA)? Dat kan zo:','Want it even better (AAA)? Like this:'],
+  tabBlind:['Kleurenblind','Colour blindness'], tabPalet:['Palet-check','Palette check'], tabCss:['CSS-code','CSS code'],
+  blindUitleg:['Zo ziet iemand met een vorm van kleurenblindheid jouw kleuren. Het getal is de verhouding voor die persoon.','How someone with colour blindness sees your colours. The number is the ratio for that person.'],
+  normaal:['Normaal','Normal'], protan:['Roodblind (protanopie)','Red-blind (protanopia)'], deutan:['Groenblind (deuteranopie)','Green-blind (deuteranopia)'], tritan:['Blauwblind (tritanopie)','Blue-blind (tritanopia)'], grijs:['Zonder kleur (grijs)','No colour (grey)'],
+  paletUitleg:['Plak of typ een rijtje kleuren (bijvoorbeeld #0e0e11 #d4d4d4 #6fa3d6). Je ziet alle combinaties: rij = tekst, kolom = achtergrond. Klik op een vakje om het te gebruiken.','Paste or type a list of colours (e.g. #0e0e11 #d4d4d4 #6fa3d6). You see every combination: row = text, column = background. Click a cell to use it.'],
+  paletHuis:['Dravenlock-huisstijl','Dravenlock house style'], paletLeeg:['Leegmaken','Clear'], paletNone:['Typ minstens twee kleuren.','Type at least two colours.'],
+  legOk:['4,5 of meer: goed voor gewone tekst','4.5 or more: fine for normal text'], legMid:['3 tot 4,5: alleen grote tekst en knoppen','3 to 4.5: large text and buttons only'], legNo:['onder 3: niet goed leesbaar','below 3: not readable'],
+  copy:['Kopi\u00ebren','Copy'], savecss:['Opslaan als CSS\u2026','Save as CSS\u2026'], copied:['Gekopieerd.','Copied.'],
+  wcag:['Volgens de WCAG 2-regels voor toegankelijkheid.','Based on the WCAG 2 accessibility rules.'],
+  pipHelp:['Wijs de kleur aan en druk op Spatie of Enter. Esc = stoppen.','Point at the colour and press Space or Enter. Esc = stop.'],
+  lang:['Taal:','Language:'], auto:['Automatisch (Windows)','Automatic (Windows)'], dutch:['Nederlands','Dutch'], english:['Engels','English'],
+  upd:['Zoek bij het starten naar een nieuwe versie','Check for a new version at start-up'], updNew:['Nieuwe versie beschikbaar','New version available'], updDl:['Downloaden','Download'], updNever:['Niet meer vragen','Don\u2019t ask again'], later:['Later','Later'],
+};
+const T = k => TX[k] ? TX[k][EN?1:0] : k;
+const HUIS = ['#0e0e11','#16161b','#8a8a94','#d4d4d4','#6fa3d6','#ffffff'];
+
+/* ---------- kleurrekenwerk (WCAG) ---------- */
+function parse(h){ h=String(h||'').trim().replace(/^#/,''); if(/^[0-9a-f]{3}$/i.test(h)) h=h.split('').map(c=>c+c).join(''); if(!/^[0-9a-f]{6}$/i.test(h)) return null; return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); }
+const hex = c => '#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const lin = v => { v/=255; return v<=0.04045 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
+const unlin = v => 255*(v<=0.0031308 ? 12.92*v : 1.055*Math.pow(v,1/2.4)-0.055);
+const lum = c => 0.2126*lin(c[0])+0.7152*lin(c[1])+0.0722*lin(c[2]);
+function ratio(a,b){ const x=lum(a), y=lum(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+const fmt = r => (Math.floor(r*100)/100).toLocaleString(EN?'en':'nl',{minimumFractionDigits:2,maximumFractionDigits:2});
+function rgb2hsl(c){ const [r,g,b]=c.map(v=>v/255), mx=Math.max(r,g,b), mn=Math.min(r,g,b); let h=0,s=0; const l=(mx+mn)/2;
+  if(mx!==mn){ const d=mx-mn; s=l>0.5?d/(2-mx-mn):d/(mx+mn); h= mx===r?(g-b)/d+(g<b?6:0) : mx===g?(b-r)/d+2 : (r-g)/d+4; h/=6; } return [h,s,l]; }
+function hsl2rgb(h,s,l){ if(!s) return [l*255,l*255,l*255]; const q=l<0.5?l*(1+s):l+s-l*s, p=2*l-q;
+  const f=t=>{ t=(t+1)%1; return t<1/6?p+(q-p)*6*t : t<1/2?q : t<2/3?p+(q-p)*(2/3-t)*6 : p; }; return [f(h+1/3)*255,f(h)*255,f(h-1/3)*255]; }
+/** Dichtstbijzijnde kleur (alleen helderheid verschuiven) die het doel haalt, in richting dir (+1 lichter, -1 donkerder). */
+function zoekRichting(fg,bg,dir,doel){ const [h,s,l]=rgb2hsl(fg); for(let L=l; L>=0 && L<=1; L+=dir*0.004){ const c=hsl2rgb(h,s,L).map(Math.round); if(ratio(c,bg)>=doel) return c; } const eind=dir>0?[255,255,255]:[0,0,0]; return ratio(eind,bg)>=doel?eind:null; }
+function maakLeesbaar(fg,bg){ const a=zoekRichting(fg,bg,lum(bg)<0.5?1:-1,4.5); return a || zoekRichting(fg,bg,lum(bg)<0.5?-1:1,4.5) || fg; }
+const BLIND = {
+  protan:[[0.152286,1.052583,-0.204868],[0.114503,0.786281,0.099216],[-0.003882,-0.048116,1.051998]],
+  deutan:[[0.367322,0.860646,-0.227968],[0.280085,0.672501,0.047413],[-0.011820,0.042940,0.968881]],
+  tritan:[[1.255528,-0.076749,-0.178779],[-0.078411,0.930809,0.147602],[0.004733,0.691367,0.303900]],
+};
+function simuleer(c,soort){
+  if(soort==='normaal') return c;
+  if(soort==='grijs'){ const y=unlin(lum(c)); return [y,y,y].map(Math.round); }
+  const m=BLIND[soort], l=c.map(lin); return m.map(r=>Math.round(unlin(Math.max(0,Math.min(1,r[0]*l[0]+r[1]*l[1]+r[2]*l[2])))));
+}
+
+/* ---------- staat ---------- */
+let FG = parse(cfg.fg) || [212,212,212], BG = parse(cfg.bg) || [14,14,17];
+let TAB = cfg.tab || 'blind';
+
+function veldHtml(id, labelKey){
+  return `<h3>${T(labelKey)}</h3><div class="rij"><label class="staal" id="${id}Staal"><input type="color" id="${id}Kies"></label>
+    <input class="hex" id="${id}Hex" spellcheck="false" maxlength="7"><button class="btn" id="${id}Pip">${T('pipet')}</button></div>
+    <div class="mini">${HUIS.map(h=>`<span data-v="${id}" data-c="${h}" style="background:${h}" title="${h}"></span>`).join('')}</div>`;
+}
+function bouwVelden(){
+  $('vFg').innerHTML=veldHtml('fg','fg'); $('vBg').innerHTML=veldHtml('bg','bg');
+  for(const id of ['fg','bg']){
+    $(id+'Hex').oninput=()=>{ const c=parse($(id+'Hex').value); $(id+'Hex').classList.toggle('fout',!c); if(c){ zet(id,c,true); } };
+    $(id+'Hex').onblur=()=>{ $(id+'Hex').value=hex(id==='fg'?FG:BG); $(id+'Hex').classList.remove('fout'); };
+    $(id+'Kies').oninput=()=>zet(id,parse($(id+'Kies').value));
+    $(id+'Pip').onclick=e=>{ e.currentTarget.blur(); pipet(id); };
+  }
+  document.querySelectorAll('.mini span').forEach(s=>s.onclick=()=>zet(s.dataset.v,parse(s.dataset.c)));
+}
+function zet(id,c,vanHex){
+  if(!c) return; if(id==='fg') FG=c; else BG=c;
+  send('cfg',{key:id,value:hex(c)}); teken(vanHex?id:null);
+}
+function teken(behoudHex){
+  const f=hex(FG), b=hex(BG);
+  for(const [id,c] of [['fg',f],['bg',b]]){ if(behoudHex!==id){ $(id+'Hex').value=c; $(id+'Hex').classList.remove('fout'); } $(id+'Staal').style.background=c; $(id+'Kies').value=c; }
+  const vb=$('vb'); vb.style.color=f; vb.style.background=b;
+  const r=ratio(FG,BG); $('ratio').textContent=fmt(r)+' : 1'; $('ratioTxt').textContent=T('ratioTxt');
+  $('ratio').style.color = r>=4.5?'var(--ok)': r>=3?'var(--mid)':'var(--bad)';
+  const D=[['r1',4.5],['r2',3],['r3',7],['r4',4.5],['r5',3]];
+  $('uitslag').innerHTML=D.map(([k,d])=>`<li><span class="nm">${T(k)}</span><span class="dr">\u2265 ${d.toLocaleString(EN?'en':'nl')}</span><span class="tag ${r>=d?'ok':'no'}">${r>=d?T('ok'):T('no')}</span></li>`).join('');
+  // suggesties
+  const lijst=[], gezien=new Set();
+  const voeg=(f2,b2,k,niv)=>{ if(!f2||!b2) return; const key=hex(f2)+hex(b2); if(gezien.has(key)||key===hex(FG)+hex(BG)) return; gezien.add(key); lijst.push({f:f2,b:b2,k,niv}); };
+  const doelen = r>=4.5 ? [7] : [4.5,7];
+  for(const d of doelen){
+    voeg(zoekRichting(FG,BG,1,d),BG,'sTL',d); voeg(zoekRichting(FG,BG,-1,d),BG,'sTD',d);
+    voeg(FG,zoekRichting(BG,FG,1,d),'sBL',d); voeg(FG,zoekRichting(BG,FG,-1,d),'sBD',d);
+  }
+  const kaart=$('suggKaart'); kaart.classList.toggle('goed', r>=4.5);
+  const tegels=lijst.slice(0,6).map((x,i)=>{ const rr=ratio(x.f,x.b);
+    return `<button data-i="${i}"><div class="vbs" style="color:${hex(x.f)};background:${hex(x.b)}">Aa 123<small>${EN?'The quick brown fox':'De snelle bruine vos'}</small></div><div class="info"><b>${T(x.k)}</b><span>${T(x.niv>=7?'sAAA':'sAA')} \u00b7 <span class="rt" style="color:${rr>=7?'var(--ok)':'var(--accent)'}">${fmt(rr)} : 1</span></span><code>${hex(x.f)} / ${hex(x.b)}</code></div></button>`; }).join('');
+  let kop='';
+  if(r>=7) kop=`<p class="suggleeg" style="color:var(--ok)">\u2714 ${T('allgood')} ${T('sAAAok')}</p>`;
+  else if(r>=4.5) kop=`<p class="suggleeg" style="color:var(--ok);margin-bottom:10px">\u2714 ${T('allgood')} <span style="color:var(--mute)">${T('beter')}</span></p>`;
+  $('suggWrap').innerHTML = kop + (r>=7 ? '' : (tegels?`<div class="sugg">${tegels}</div>`:`<p class="suggleeg">${T('sGeen')}</p>`));
+  $('suggWrap').querySelectorAll('.sugg button').forEach(bt=>bt.onclick=()=>{ const x=lijst[+bt.dataset.i]; FG=x.f; BG=x.b; send('cfg',{key:'fg',value:hex(FG)}); send('cfg',{key:'bg',value:hex(BG)}); teken(); toast(hex(FG)+' / '+hex(BG)); });
+  // kleurenblind
+  $('blind').innerHTML=['normaal','protan','deutan','tritan','grijs'].map(s=>{ const a=simuleer(FG,s), c=simuleer(BG,s); const rr=ratio(a,c);
+    return `<div><div class="vb" style="color:${hex(a)};background:${hex(c)}"><div class="g">Aa 123</div><div>${EN?'The quick brown fox':'De snelle bruine vos'}</div></div><div class="lbl"><span>${T(s)}</span><b style="color:${rr>=4.5?'var(--ok)':rr>=3?'var(--mid)':'var(--bad)'}">${fmt(rr)} : 1</b></div></div>`; }).join('');
+  // css
+  const v= r>=4.5?(EN?'pass':'voldoende'):(EN?'fail':'onvoldoende');
+  $('css').textContent=`/* DraveContrast - ${(Math.floor(r*100)/100).toFixed(2)} : 1 - ${EN?'Normal text (AA)':'Gewone tekst (AA)'}: ${v} */\n:root {\n  --tekstkleur: ${f};\n  --achtergrond: ${b};\n}\n\nbody {\n  color: var(--tekstkleur);\n  background-color: var(--achtergrond);\n}\n`;
+  tekenPalet();
+}
+function tekenPalet(){
+  const lijst=[...new Set((($('paletTxt').value||'').match(/#?\b[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||[]).map(x=>hex(parse(x))))].slice(0,14);
+  if(lijst.length<2){ $('palet').innerHTML=`<p style="color:var(--mute)">${T('paletNone')}</p>`; return; }
+  let h='<table><tr><th></th>'+lijst.map(b=>`<th>${b}<i style="background:${b}"></i></th>`).join('')+'</tr>';
+  for(const f of lijst){
+    h+=`<tr><th style="text-align:right">${f}</th>`;
+    for(const b of lijst){
+      if(f===b){ h+=`<td class="zelf" style="background:${b}"></td>`; continue; }
+      const r=ratio(parse(f),parse(b)); const k=r>=4.5?'ok':r>=3?'mid':'no';
+      h+=`<td class="${k}" data-f="${f}" data-b="${b}" style="color:${f};background:${b}" title="${f} / ${b}">Aa<small>${fmt(r)}</small></td>`;
+    }
+    h+='</tr>';
+  }
+  $('palet').innerHTML=h+'</table>';
+  $('palet').querySelectorAll('td[data-f]').forEach(td=>td.onclick=()=>{ FG=parse(td.dataset.f); BG=parse(td.dataset.b); send('cfg',{key:'fg',value:td.dataset.f}); send('cfg',{key:'bg',value:td.dataset.b}); teken(); window.scrollTo(0,0); document.querySelector('.inhoud').scrollTo({top:0,behavior:'smooth'}); toast(td.dataset.f+' / '+td.dataset.b); });
+}
+function toonTab(t){ TAB=t; for(const x of ['blind','palet','css']) $('tab-'+x).style.display = x===t?'block':'none'; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); send('cfg',{key:'tab',value:t}); }
+function toast(m){ const t=$('toast'); t.textContent=m; t.style.display='block'; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.display='none',2400); }
+
+/* ---------- pipet ---------- */
+async function pipet(id){
+  if('EyeDropper' in window){
+    try{ const r=await new EyeDropper().open(); const c=parse(r.sRGBHex); if(c) zet(id,c); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  $('pipbalk').style.display='flex'; $('pipHex').textContent=''; send('pipet',{doel:id});
+}
+
+/* ---------- vanuit Rust ---------- */
+window.DC = {
+  toast,
+  pipet(id,h,klaar){ $('pipKleur').style.background=h; $('pipHex').textContent=h; if(klaar){ $('pipbalk').style.display='none'; const c=parse(h); if(c){ zet(id,c); toast((id==='fg'?T('fg'):T('bg'))+': '+h); } } },
+  pipetStop(){ $('pipbalk').style.display='none'; },
+};
+
+/* ---------- teksten + knoppen ---------- */
+function verf(){
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.documentElement.lang=EN?'en':'nl';
+  bouwVelden(); teken();
+}
+$('logo').src=cfg.logo||''; $('ver').textContent='v'+(cfg.version||'');
+$('paletTxt').value = cfg.palet!=null ? cfg.palet : HUIS.join(' ');
+$('paletTxt').oninput=()=>{ tekenPalet(); clearTimeout(tekenPalet.h); tekenPalet.h=setTimeout(()=>send('cfg',{key:'palet',value:$('paletTxt').value}),500); };
+$('bPaletHuis').onclick=()=>{ $('paletTxt').value=HUIS.join(' '); $('paletTxt').oninput(); };
+$('bPaletLeeg').onclick=()=>{ $('paletTxt').value=''; $('paletTxt').oninput(); $('paletTxt').focus(); };
+$('bWissel').onclick=()=>{ [FG,BG]=[BG,FG]; send('cfg',{key:'fg',value:hex(FG)}); send('cfg',{key:'bg',value:hex(BG)}); teken(); };
+$('bLeesbaar').onclick=()=>{ zet('fg',maakLeesbaar(FG,BG)); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>toonTab(b.dataset.tab));
+$('bKopieer').onclick=async()=>{ const t=$('css').textContent; try{ await navigator.clipboard.writeText(t); }catch(_){ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast(T('copied')); };
+$('bCssSave').onclick=()=>send('save_css',{text:$('css').textContent,nl:!EN});
+let ZOOM=+cfg.zoom||1;
+$('zMin').onclick=()=>{ ZOOM=Math.max(0.8,Math.round((ZOOM-0.1)*10)/10); send('zoom',{f:ZOOM}); };
+$('zPlus').onclick=()=>{ ZOOM=Math.min(2.2,Math.round((ZOOM+0.1)*10)/10); send('zoom',{f:ZOOM}); };
+$('don').onclick=()=>send('open_url',{url:'https://paypal.me/roger076'});
+function modal(h){ $('sheet').innerHTML=h; $('modal').classList.add('on'); }
+function sluit(){ $('modal').classList.remove('on'); }
+$('modal').addEventListener('mousedown',e=>{ if(e.target.id==='modal') sluit(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') sluit(); if(e.key==='F1'){ e.preventDefault(); $('bGids').onclick(); } });
+$('bSet').onclick=()=>{
+  modal(`<h2>${T('settings')}</h2><label>${T('lang')} <select id="sLang"><option value="">${T('auto')}</option><option value="nl">${T('dutch')}</option><option value="en">${T('english')}</option></select></label>
+    <label><input type="checkbox" id="sUpd"> ${T('upd')}</label><div class="knoppen"><button class="btn hoofd" onclick="sluit()">${T('close')}</button></div>`);
+  $('sLang').value=cfg.lang||''; $('sUpd').checked=cfg.update_auto!==false;
+  $('sLang').onchange=()=>{ cfg.lang=$('sLang').value; send('cfg',{key:'lang',value:cfg.lang}); EN=cfg.lang==='en'?true:cfg.lang==='nl'?false:!cfg.sysnl; verf(); $('bSet').onclick(); };
+  $('sUpd').onchange=()=>{ cfg.update_auto=$('sUpd').checked; send('cfg',{key:'update_auto',value:cfg.update_auto}); };
+};
+const GIDS={
+nl:`<h2>DraveContrast \u2014 Snelgids</h2><p>DraveContrast controleert of een tekstkleur goed leesbaar is op een achtergrond, volgens de <b>WCAG</b>-regels voor toegankelijkheid.</p>
+<h3>Kleuren kiezen</h3><ul><li>Typ een hex-code (bijvoorbeeld <code>#d4d4d4</code>), klik op het gekleurde vakje, of op een van de kleine huisstijl-stalen.</li><li><b>\u{1F489} Pipet</b>: pak een kleur van waar dan ook op je scherm.</li><li><b>\u21C5 Verwisselen</b> draait tekst en achtergrond om.</li></ul>
+<h3>De uitslag</h3><ul><li>De <b>verhouding</b>: hoe hoger, hoe beter. 21 : 1 is zwart op wit.</li><li>Gewone tekst vraagt minstens <b>4,5</b>, grote tekst en knoppen <b>3</b>. AAA is strenger: <b>7</b>.</li><li>Te laag? Kijk in het vak <b>\u{1F4A1} Suggesties</b>: klik op een voorbeeld (tekst of achtergrond lichter of donkerder), of op <b>Maak leesbaar</b>.</li></ul>
+<h3>Onderin</h3><ul><li><b>Kleurenblind</b>: zo ziet iemand met rood-, groen- of blauwblindheid jouw kleuren, en in grijs.</li><li><b>Palet-check</b>: plak een rijtje kleuren en zie alle combinaties in \u00e9\u00e9n tabel. Klik op een vakje om het te gebruiken.</li><li><b>CSS-code</b>: kopi\u00ebren of opslaan als .css.</li></ul>
+<p>Tekst te klein? <b>A+</b> rechtsonder. Vragen? service@dravenlock.nl</p>`,
+en:`<h2>DraveContrast \u2014 Quick guide</h2><p>DraveContrast checks whether a text colour is readable on a background, using the <b>WCAG</b> accessibility rules.</p>
+<h3>Picking colours</h3><ul><li>Type a hex code (e.g. <code>#d4d4d4</code>), click the coloured box, or one of the small house-style swatches.</li><li><b>\u{1F489} Eyedropper</b>: grab a colour from anywhere on your screen.</li><li><b>\u21C5 Swap</b> switches text and background.</li></ul>
+<h3>The result</h3><ul><li>The <b>ratio</b>: higher is better. 21 : 1 is black on white.</li><li>Normal text needs at least <b>4.5</b>, large text and buttons <b>3</b>. AAA is stricter: <b>7</b>.</li><li>Too low? Look at the <b>\u{1F4A1} Suggestions</b> box: click an example (lighter or darker text or background), or <b>Make readable</b>.</li></ul>
+<h3>Below</h3><ul><li><b>Colour blindness</b>: how someone with red, green or blue blindness sees your colours, and in grey.</li><li><b>Palette check</b>: paste a list of colours and see every combination in one table. Click a cell to use it.</li><li><b>CSS code</b>: copy or save as .css.</li></ul>
+<p>Text too small? <b>A+</b> bottom right. Questions? service@dravenlock.nl</p>`};
+$('bGids').onclick=()=>modal(GIDS[EN?'en':'nl']+`<div class="knoppen"><button class="btn hoofd" onclick="sluit()">${T('close')}</button></div>`);
+$('bOver').onclick=()=>{ modal(`<h2>DraveContrast ${cfg.version||''}</h2><p>${EN?'Colour contrast checker (WCAG) for accessible apps and websites.':'Kleurcontrast-checker (WCAG) voor toegankelijke apps en websites.'}</p><p>${EN?'Made by':'Gemaakt door'} <b>Roger &amp; Claudio</b> \u2014 Dravenlock</p><p>Contact: service@dravenlock.nl<br>${EN?'Free to use. A donation is very welcome:':'Gratis te gebruiken. Een donatie is van harte welkom:'} <a style="color:var(--accent);cursor:pointer" id="oDon">paypal.me/roger076</a></p><div class="knoppen"><button class="btn" id="oSite">dravenlock.nl</button><button class="btn hoofd" onclick="sluit()">${T('close')}</button></div>`);
+  $('oDon').onclick=()=>send('open_url',{url:'https://paypal.me/roger076'}); $('oSite').onclick=()=>send('open_url',{url:'https://dravenlock.nl'}); };
+function newer(a,b){ const x=a.split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false; } return false; }
+setTimeout(()=>{ if(cfg.update_auto===false) return; fetch('https://api.github.com/repos/mbrv4ever/DraveContrast/releases/latest').then(r=>r.ok?r.json():null).then(d=>{ const tag=d&&(d.tag_name||'').replace(/^[vV]/,''); if(tag&&newer(tag,cfg.version)){
+  modal(`<h2>${T('updNew')}</h2><p>DraveContrast <b>${tag}</b> (${EN?'you have':'jij hebt'} ${cfg.version})</p><div class="knoppen"><button class="btn" id="uN">${T('updNever')}</button><button class="btn" onclick="sluit()">${T('later')}</button><button class="btn hoofd" id="uD">${T('updDl')}</button></div>`);
+  $('uD').onclick=()=>{ send('open_url',{url:d.html_url||'https://github.com/mbrv4ever/DraveContrast/releases/latest'}); sluit(); }; $('uN').onclick=()=>{ send('cfg',{key:'update_auto',value:false}); sluit(); }; } }).catch(()=>{}); },3000);
+verf(); toonTab(['blind','palet','css'].includes(TAB)?TAB:'blind');
+</script>
+</body>
+</html>
